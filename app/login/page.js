@@ -20,7 +20,13 @@ export default function LoginPage() {
     setBusy(true);
     setError('');
     setMsg('');
-    if (mode === 'signin') {
+    if (mode === 'forgot') {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) setError(error.message);
+      else setMsg(t('resetSent'));
+    } else if (mode === 'signin') {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError(error.message);
       else router.push('/');
@@ -37,6 +43,12 @@ export default function LoginPage() {
     setBusy(false);
   }
 
+  function switchMode(m) {
+    setMode(m);
+    setError('');
+    setMsg('');
+  }
+
   async function google() {
     await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin } });
   }
@@ -44,8 +56,8 @@ export default function LoginPage() {
   return (
     <div className="page" style={{ maxWidth: 420 }}>
       <div className="tabs">
-        <button className={`tab ${mode === 'signin' ? 'active' : ''}`} onClick={() => setMode('signin')}>{t('signIn')}</button>
-        <button className={`tab ${mode === 'signup' ? 'active' : ''}`} onClick={() => setMode('signup')}>{t('signUp')}</button>
+        <button className={`tab ${mode === 'signin' ? 'active' : ''}`} onClick={() => switchMode('signin')}>{t('signIn')}</button>
+        <button className={`tab ${mode === 'signup' ? 'active' : ''}`} onClick={() => switchMode('signup')}>{t('signUp')}</button>
       </div>
       <form onSubmit={submit}>
         {mode === 'signup' && (
@@ -56,12 +68,26 @@ export default function LoginPage() {
         )}
         <label>{t('email')}</label>
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <label>{t('password')}</label>
-        <input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
-        <div className="row">
-          <button className="btn" disabled={busy}>{mode === 'signin' ? t('signIn') : t('signUp')}</button>
-          <button type="button" className="btn secondary" onClick={google}>{t('google')}</button>
-        </div>
+        {mode !== 'forgot' && (
+          <>
+            <label>{t('password')}</label>
+            <input type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </>
+        )}
+        {mode === 'signin' && (
+          <p><button type="button" className="link" onClick={() => switchMode('forgot')}>{t('forgotPassword')}</button></p>
+        )}
+        {mode === 'forgot' ? (
+          <div className="row">
+            <button className="btn" disabled={busy}>{t('sendResetLink')}</button>
+            <button type="button" className="btn secondary" onClick={() => switchMode('signin')}>{t('backToSignIn')}</button>
+          </div>
+        ) : (
+          <div className="row">
+            <button className="btn" disabled={busy}>{mode === 'signin' ? t('signIn') : t('signUp')}</button>
+            <button type="button" className="btn secondary" onClick={google}>{t('google')}</button>
+          </div>
+        )}
         {error && <p className="error">{error}</p>}
         {msg && <p className="ok">{msg}</p>}
       </form>
