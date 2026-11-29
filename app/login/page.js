@@ -15,6 +15,10 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
+  function showError(err) {
+    setError(err.code === 'over_email_send_rate_limit' ? t('emailRateLimit') : err.message);
+  }
+
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -24,11 +28,11 @@ export default function LoginPage() {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-      if (error) setError(error.message);
+      if (error) showError(error);
       else setMsg(t('resetSent'));
     } else if (mode === 'signin') {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setError(error.message);
+      if (error) showError(error);
       else router.push('/');
     } else {
       const { data, error } = await supabase.auth.signUp({
@@ -36,7 +40,7 @@ export default function LoginPage() {
         password,
         options: { data: { full_name: fullName }, emailRedirectTo: window.location.origin },
       });
-      if (error) setError(error.message);
+      if (error) showError(error);
       else if (data.session) router.push('/');
       else setMsg('Check your email to confirm your account, then sign in.');
     }
