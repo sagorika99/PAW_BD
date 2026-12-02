@@ -4,7 +4,8 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS, timeAgo } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS } from '@/lib/data';
+import PostMeta from '@/components/PostMeta';
 import { useSession } from '@/lib/useSession';
 import { useLang } from '@/components/LangProvider';
 import ShareButtons from '@/components/ShareButtons';
@@ -77,24 +78,19 @@ export default function PostPage() {
   return (
     <div className="page detail" style={{ maxWidth: 720 }}>
       {post.photo_url && <img src={post.photo_url} alt={post.title} />}
-      <span className="badge" style={{ background: KIND_COLOR[post.kind], marginTop: 12 }}>{t(post.kind)}</span>
+      <span className="badge" style={{ background: KIND_COLOR[post.kind] }}>{t(post.kind)}</span>
       <h1>{post.title}</h1>
-      <p className="muted">
-        {t(post.species)}
-        {post.age_text ? ` · ${post.age_text}` : ''}
-        {post.district ? ` · ${post.district}` : ''}
-        {post.division ? `, ${post.division}` : ''}
-      </p>
-      <p className="muted small">
-        {t(post.status)} · {timeAgo(post.created_at)}
-        {expired && <strong className="error"> · {t('expired')}</strong>}
-      </p>
+      <PostMeta post={post} />
 
-      {post.description && <p style={{ whiteSpace: 'pre-wrap' }}>{post.description}</p>}
+      {post.description && <p className="description">{post.description}</p>}
 
       <div className="box">
         {user ? (
-          <strong>{post.contact || '—'}</strong>
+          post.contact ? (
+            <a className="contact" href={`tel:${post.contact.replace(/[^\d+]/g, '')}`}>📞 {post.contact}</a>
+          ) : (
+            <span className="muted">—</span>
+          )
         ) : (
           <Link href="/login">{t('loginToSee')}</Link>
         )}

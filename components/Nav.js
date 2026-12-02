@@ -11,7 +11,8 @@ export default function Nav() {
   return (
     <header className="nav">
       <Link href="/" className="brand">
-        🐾 {t('appName')}
+        <span className="brand-mark" aria-hidden="true">🐾</span>
+        {t('appName')}
       </Link>
       <nav>
         <Link href="/">{t('map')}</Link>

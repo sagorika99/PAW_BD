@@ -41,6 +41,7 @@ export default function EditPostPage() {
   return (
     <div className="page" style={{ maxWidth: 640 }}>
       {error && <p className="error">{error === 'notOwner' ? t('notOwner') : error}</p>}
+      {post && <h1>{t('editPost')}</h1>}
       {post && <PostForm user={user} post={post} />}
     </div>
   );

@@ -71,6 +71,9 @@ const dict = {
     nearby: 'Closest to you',
     locationFailed: 'Could not get your location. Allow location access and try again.',
     loginToContinue: 'Please log in to continue.',
+    mapTitle: 'Cats and dogs near you that need a home or help',
+    newPost: 'New post',
+    editPost: 'Edit post',
   },
   bn: {
     appName: 'PawBD',
@@ -141,6 +144,9 @@ const dict = {
     nearby: 'আপনার সবচেয়ে কাছে',
     locationFailed: 'আপনার অবস্থান পাওয়া যায়নি। লোকেশন অনুমতি দিয়ে আবার চেষ্টা করুন।',
     loginToContinue: 'চালিয়ে যেতে লগ ইন করুন।',
+    mapTitle: 'আপনার কাছের যেসব বিড়াল ও কুকুরের ঘর বা সাহায্য দরকার',
+    newPost: 'নতুন পোস্ট',
+    editPost: 'পোস্ট সম্পাদনা',
   },
 };
 

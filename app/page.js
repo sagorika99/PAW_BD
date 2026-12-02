@@ -65,6 +65,7 @@ export default function HomePage() {
 
   return (
     <div className="page">
+      <h1 className="lede">{t('mapTitle')}</h1>
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">{t('all')}</option>
@@ -83,7 +84,7 @@ export default function HomePage() {
             <option key={d} value={d}>{d}</option>
           ))}
         </select>
-        <button className="btn secondary" onClick={nearMe} disabled={locating}>
+        <button className="btn" onClick={nearMe} disabled={locating}>
           📍 {locating ? '…' : t('nearMe')}
         </button>
       </div>
@@ -98,14 +99,17 @@ export default function HomePage() {
       {error && <p className="error">{error}</p>}
       {me && (
         <div className="box" style={{ marginBottom: 12 }}>
-          <strong>{t('nearby')}</strong>
+          <h3>{t('nearby')}</h3>
           {nearby.length === 0 && <p className="muted">{t('noPosts')}</p>}
-          {nearby.map((p) => (
-            <p key={p.id} className="muted" style={{ margin: '6px 0' }}>
-              <i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: KIND_COLOR[p.kind], marginRight: 6 }} />
-              <Link href={`/post/${p.id}`}>{p.title}</Link> · {p.km < 1 ? '<1' : p.km.toFixed(1)} km
-            </p>
-          ))}
+          <ul className="nearby">
+            {nearby.map((p) => (
+              <li key={p.id}>
+                <i style={{ background: KIND_COLOR[p.kind] }} aria-hidden="true" />
+                <Link href={`/post/${p.id}`}>{p.title}</Link>
+                <span className="km">{p.km < 1 ? '<1' : p.km.toFixed(1)} km</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       <div className="mapwrap">

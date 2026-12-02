@@ -19,6 +19,7 @@ export default function NewPostPage() {
 
   return (
     <div className="page" style={{ maxWidth: 640 }}>
+      <h1>{t('newPost')}</h1>
       <PostForm user={user} />
     </div>
   );
