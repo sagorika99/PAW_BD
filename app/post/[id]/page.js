@@ -4,8 +4,10 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS, postPhotos } from '@/lib/data';
 import PostMeta from '@/components/PostMeta';
+import PhotoGallery from '@/components/PhotoGallery';
+import SaveButton from '@/components/SaveButton';
 import { useSession } from '@/lib/useSession';
 import { useLang } from '@/components/LangProvider';
 import ShareButtons from '@/components/ShareButtons';
@@ -77,7 +79,7 @@ export default function PostPage() {
 
   return (
     <div className="page detail" style={{ maxWidth: 720 }}>
-      {post.photo_url && <img src={post.photo_url} alt={post.title} />}
+      <PhotoGallery urls={postPhotos(post)} alt={post.title} />
       <span className="badge" style={{ background: KIND_COLOR[post.kind] }}>{t(post.kind)}</span>
       <h1>{post.title}</h1>
       <PostMeta post={post} />
@@ -106,6 +108,7 @@ export default function PostPage() {
         {user && post.kind === 'rescue_alert' && post.status === 'open' && (
           <button className="btn" onClick={imHelping}>🙋 {t('imHelping')}</button>
         )}
+        {!isOwner && <SaveButton postId={post.id} user={user} />}
         {isOwner && <Link className="btn secondary" href={`/post/${post.id}/edit`}>✎ {t('edit')}</Link>}
         {isOwner && post.kind === 'rescue_alert' && (
           <button className="btn secondary" onClick={renew}>↻ {t('renew')}</button>

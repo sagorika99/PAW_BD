@@ -1,9 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { DIVISIONS } from '@/lib/data';
+import { DIVISIONS, MAX_PHOTOS, postPhotos } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
@@ -23,7 +23,8 @@ export default function PostForm({ user, post }) {
   const [division, setDivision] = useState(post?.division || '');
   const [district, setDistrict] = useState(post?.district || '');
   const [contact, setContact] = useState(post?.contact || '');
-  const [photo, setPhoto] = useState(null);
+  const [kept, setKept] = useState(() => postPhotos(post)); // already-uploaded photo URLs
+  const [files, setFiles] = useState([]); // new photos to upload on save
   const [pos, setPos] = useState(post?.latitude != null ? [post.latitude, post.longitude] : null); // [lat, lng]
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -37,11 +38,24 @@ export default function PostForm({ user, post }) {
     );
   }
 
-  async function uploadPhoto() {
-    if (photo.size > MAX_PHOTO_BYTES) throw new Error('Photo must be under 5 MB.');
-    const ext = (photo.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = `${user.id}/${Date.now()}.${ext}`;
-    const up = await supabase.storage.from('animal-photos').upload(path, photo, { contentType: photo.type });
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
+
+  function addFiles(e) {
+    const picked = [...(e.target.files || [])];
+    e.target.value = ''; // let the same file be picked again after removing it
+    setError('');
+    if (picked.some((f) => f.size > MAX_PHOTO_BYTES)) setError(t('photoTooBig'));
+    const ok = picked.filter((f) => f.size <= MAX_PHOTO_BYTES);
+    const room = MAX_PHOTOS - kept.length - files.length;
+    if (ok.length > room) setError(t('tooManyPhotos'));
+    setFiles([...files, ...ok.slice(0, Math.max(0, room))]);
+  }
+
+  async function uploadPhoto(file, i) {
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `${user.id}/${Date.now()}-${i}.${ext}`;
+    const up = await supabase.storage.from('animal-photos').upload(path, file, { contentType: file.type });
     if (up.error) throw up.error;
     return supabase.storage.from('animal-photos').getPublicUrl(path).data.publicUrl;
   }
@@ -52,6 +66,7 @@ export default function PostForm({ user, post }) {
     if (kind === 'rescue_alert' && !pos) return setError(t('rescueNeedsLocation'));
     setBusy(true);
     try {
+      const urls = [...kept, ...(await Promise.all(files.map(uploadPhoto)))];
       const fields = {
         kind,
         species,
@@ -61,7 +76,8 @@ export default function PostForm({ user, post }) {
         division: division || null,
         district: district || null,
         contact: contact || null,
-        photo_url: photo ? await uploadPhoto() : post?.photo_url || null,
+        photo_urls: urls,
+        photo_url: urls[0] || null, // cover photo for cards and link previews
         latitude: pos ? pos[0] : null,
         longitude: pos ? pos[1] : null,
       };
@@ -115,9 +131,27 @@ export default function PostForm({ user, post }) {
       <label>{t('contact')}</label>
       <input value={contact} onChange={(e) => setContact(e.target.value)} />
 
-      <label>{t('photo')}</label>
-      {post?.photo_url && !photo && <img src={post.photo_url} alt="" style={{ maxHeight: 120, borderRadius: 8 }} />}
-      <input type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] || null)} />
+      <label htmlFor="photos">{t('photos')}</label>
+      <p className="muted small">{t('photosHint')}</p>
+      {(kept.length > 0 || files.length > 0) && (
+        <div className="photo-picker">
+          {kept.map((u) => (
+            <div key={u} className="thumb">
+              <img src={u} alt="" />
+              <button type="button" aria-label={t('removePhoto')} onClick={() => setKept(kept.filter((k) => k !== u))}>✕</button>
+            </div>
+          ))}
+          {previews.map((u, i) => (
+            <div key={u} className="thumb">
+              <img src={u} alt="" />
+              <button type="button" aria-label={t('removePhoto')} onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {kept.length + files.length < MAX_PHOTOS && (
+        <input id="photos" type="file" accept="image/*" multiple onChange={addFiles} />
+      )}
 
       <label>
         {t('pickLocation')}

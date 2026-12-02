@@ -107,6 +107,33 @@ form img { display: block; margin-bottom: 6px; }
 .chip-closed { background: #ece7df; color: var(--muted); }
 .chip-expired { background: #fee2e2; color: #991b1b; }
 
+/* Photo count on cards */
+.photo-count { position: absolute; right: 10px; bottom: 10px; background: rgba(31, 41, 51, .75); color: #fff; font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+
+/* Photo picker in the post form */
+.photo-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.thumb { position: relative; width: 88px; height: 88px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; margin: 0; }
+.thumb button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(31, 41, 51, .8); color: #fff; cursor: pointer; font-size: .8rem; line-height: 1; }
+
+/* Gallery on the post page */
+.gallery { margin-bottom: 14px; }
+.gallery-main { width: 100%; aspect-ratio: 4 / 3; max-height: 440px; object-fit: cover; border-radius: 14px; display: block; }
+.gallery-thumbs { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
+.gallery-thumbs button { flex: none; width: 72px; height: 72px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; cursor: pointer; background: none; }
+.gallery-thumbs button.active { border-color: var(--brand); }
+.gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Saved toggle */
+.btn.saved { color: var(--brand); border-color: var(--brand); }
+
+/* Admin reports */
+.report-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.report-head .badge { margin: 0; }
+.report-head h3 { margin: 0; }
+.report-reasons { margin: 10px 0 0; padding-left: 18px; }
+.report-reasons li { margin: 4px 0; }
+
 /* Post detail */
 .detail > img { width: 100%; aspect-ratio: 4 / 3; max-height: 440px; object-fit: cover; border-radius: 14px; margin-bottom: 14px; }
 .description { white-space: pre-wrap; margin-top: 14px; max-width: 65ch; }
