@@ -25,6 +25,7 @@ export default function PostCard({ post }) {
         </p>
         <p className="muted small">
           {t(post.status)} · {timeAgo(post.created_at)}
+          {post.expires_at && new Date(post.expires_at) < new Date() ? ` · ${t('expired')}` : ''}
         </p>
       </div>
     </Link>

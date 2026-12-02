@@ -87,6 +87,9 @@ create policy "profiles_update_own" on public.profiles
 -- posts: everyone can read non-expired posts; only owners can change them
 create policy "posts_read_all" on public.posts
   for select using (expires_at is null or expires_at > now());
+-- owners also see their own expired posts (so they can renew them from "My posts")
+create policy "posts_read_own" on public.posts
+  for select to authenticated using (auth.uid() = created_by);
 create policy "posts_insert_own" on public.posts
   for insert to authenticated with check (auth.uid() = created_by);
 create policy "posts_update_own" on public.posts

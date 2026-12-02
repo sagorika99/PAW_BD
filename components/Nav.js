@@ -19,6 +19,7 @@ export default function Nav() {
         <Link href="/new" className="cta">
           + {t('post')}
         </Link>
+        {user && <Link href="/mine">{t('myPosts')}</Link>}
         {user ? (
           <button className="link" onClick={() => supabase.auth.signOut()}>
             {t('logout')}

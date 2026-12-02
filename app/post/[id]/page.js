@@ -4,9 +4,10 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR, timeAgo } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS, timeAgo } from '@/lib/data';
 import { useSession } from '@/lib/useSession';
 import { useLang } from '@/components/LangProvider';
+import ShareButtons from '@/components/ShareButtons';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
 
@@ -41,11 +42,16 @@ export default function PostPage() {
     else load();
   }
 
-  async function markClosed() {
-    const { error } = await supabase.from('posts').update({ status: 'closed' }).eq('id', post.id);
+  async function setFields(fields) {
+    const { error } = await supabase.from('posts').update(fields).eq('id', post.id);
     if (error) setError(error.message);
     else load();
   }
+
+  const markClosed = () => setFields({ status: 'closed' });
+  const reopen = () => setFields({ status: 'open' });
+  const renew = () =>
+    setFields({ status: 'open', expires_at: new Date(Date.now() + RESCUE_DAYS * 86400000).toISOString() });
 
   async function remove() {
     if (!confirm('Delete this post?')) return;
@@ -66,6 +72,7 @@ export default function PostPage() {
   if (!post) return <div className="page">{error && <p className="error">{error}</p>}</div>;
 
   const hasLoc = post.latitude != null && post.longitude != null;
+  const expired = post.expires_at && new Date(post.expires_at) < new Date();
 
   return (
     <div className="page detail" style={{ maxWidth: 720 }}>
@@ -78,7 +85,10 @@ export default function PostPage() {
         {post.district ? ` · ${post.district}` : ''}
         {post.division ? `, ${post.division}` : ''}
       </p>
-      <p className="muted small">{t(post.status)} · {timeAgo(post.created_at)}</p>
+      <p className="muted small">
+        {t(post.status)} · {timeAgo(post.created_at)}
+        {expired && <strong className="error"> · {t('expired')}</strong>}
+      </p>
 
       {post.description && <p style={{ whiteSpace: 'pre-wrap' }}>{post.description}</p>}
 
@@ -100,12 +110,20 @@ export default function PostPage() {
         {user && post.kind === 'rescue_alert' && post.status === 'open' && (
           <button className="btn" onClick={imHelping}>🙋 {t('imHelping')}</button>
         )}
+        {isOwner && <Link className="btn secondary" href={`/post/${post.id}/edit`}>✎ {t('edit')}</Link>}
+        {isOwner && post.kind === 'rescue_alert' && (
+          <button className="btn secondary" onClick={renew}>↻ {t('renew')}</button>
+        )}
         {isOwner && post.status !== 'closed' && (
           <button className="btn secondary" onClick={markClosed}>✔ {t('markClosed')}</button>
+        )}
+        {isOwner && post.status === 'closed' && (
+          <button className="btn secondary" onClick={reopen}>↺ {t('reopen')}</button>
         )}
         {isOwner && <button className="btn danger" onClick={remove}>{t('delete')}</button>}
         {user && !isOwner && <button className="btn secondary" onClick={report}>⚑ {t('report')}</button>}
       </div>
+      {!expired && post.status !== 'closed' && <ShareButtons title={post.title} />}
       {msg && <p className="ok">{msg}</p>}
       {error && <p className="error">{error}</p>}
     </div>

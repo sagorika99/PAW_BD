@@ -1,17 +1,24 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, DIVISIONS, distanceKm } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
+
+const NEARBY_COUNT = 5;
+const NEAR_ZOOM = 12;
 
 export default function HomePage() {
   const { t } = useLang();
   const [posts, setPosts] = useState([]);
   const [species, setSpecies] = useState('');
   const [kind, setKind] = useState('');
+  const [division, setDivision] = useState('');
+  const [me, setMe] = useState(null); // [lat, lng] after "Near me"
+  const [locating, setLocating] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -28,7 +35,32 @@ export default function HomePage() {
       });
   }, []);
 
-  const shown = posts.filter((p) => (!species || p.species === species) && (!kind || p.kind === kind));
+  function nearMe() {
+    setError('');
+    if (!navigator.geolocation) return setError(t('locationFailed'));
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setMe([p.coords.latitude, p.coords.longitude]);
+        setLocating(false);
+      },
+      () => {
+        setError(t('locationFailed'));
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 10000 }
+    );
+  }
+
+  const shown = posts.filter(
+    (p) => (!species || p.species === species) && (!kind || p.kind === kind) && (!division || p.division === division)
+  );
+  const nearby = me
+    ? shown
+        .map((p) => ({ ...p, km: distanceKm(me, [p.latitude, p.longitude]) }))
+        .sort((a, b) => a.km - b.km)
+        .slice(0, NEARBY_COUNT)
+    : [];
   const labels = { give_away: t('give_away'), adopt_request: t('adopt_request'), rescue_alert: t('rescue_alert'), cat: t('cat'), dog: t('dog') };
 
   return (
@@ -45,6 +77,15 @@ export default function HomePage() {
           <option value="cat">{t('cat')}</option>
           <option value="dog">{t('dog')}</option>
         </select>
+        <select value={division} onChange={(e) => setDivision(e.target.value)}>
+          <option value="">{t('division')}: {t('all')}</option>
+          {DIVISIONS.map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
+        </select>
+        <button className="btn secondary" onClick={nearMe} disabled={locating}>
+          📍 {locating ? '…' : t('nearMe')}
+        </button>
       </div>
       <div className="legend">
         {['rescue_alert', 'give_away', 'adopt_request'].map((k) => (
@@ -55,8 +96,20 @@ export default function HomePage() {
         ))}
       </div>
       {error && <p className="error">{error}</p>}
+      {me && (
+        <div className="box" style={{ marginBottom: 12 }}>
+          <strong>{t('nearby')}</strong>
+          {nearby.length === 0 && <p className="muted">{t('noPosts')}</p>}
+          {nearby.map((p) => (
+            <p key={p.id} className="muted" style={{ margin: '6px 0' }}>
+              <i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: KIND_COLOR[p.kind], marginRight: 6 }} />
+              <Link href={`/post/${p.id}`}>{p.title}</Link> · {p.km < 1 ? '<1' : p.km.toFixed(1)} km
+            </p>
+          ))}
+        </div>
+      )}
       <div className="mapwrap">
-        <MapView posts={shown} labels={labels} />
+        <MapView posts={shown} labels={labels} center={me || undefined} zoom={me ? NEAR_ZOOM : undefined} picked={me} />
       </div>
     </div>
   );

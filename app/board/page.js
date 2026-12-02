@@ -10,6 +10,7 @@ export default function BoardPage() {
   const [kind, setKind] = useState('give_away');
   const [species, setSpecies] = useState('');
   const [division, setDivision] = useState('');
+  const [district, setDistrict] = useState('');
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -25,12 +26,18 @@ export default function BoardPage() {
       .limit(100);
     if (species) q = q.eq('species', species);
     if (division) q = q.eq('division', division);
+    if (district.trim()) q = q.ilike('district', `%${district.trim()}%`);
+    let stale = false; // ignore responses that arrive after a newer filter change
     q.then(({ data, error }) => {
+      if (stale) return;
       if (error) setError(error.message);
       else setPosts(data || []);
       setLoading(false);
     });
-  }, [kind, species, division]);
+    return () => {
+      stale = true;
+    };
+  }, [kind, species, division, district]);
 
   return (
     <div className="page">
@@ -53,6 +60,14 @@ export default function BoardPage() {
             <option key={d} value={d}>{d}</option>
           ))}
         </select>
+        <input
+          type="search"
+          value={district}
+          onChange={(e) => setDistrict(e.target.value)}
+          placeholder={t('searchDistrict')}
+          aria-label={t('searchDistrict')}
+          style={{ width: 'auto', flex: 1, minWidth: 160 }}
+        />
       </div>
       {error && <p className="error">{error}</p>}
       {!loading && posts.length === 0 && <p className="muted">{t('noPosts')}</p>}
