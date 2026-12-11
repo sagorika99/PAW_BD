@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR, DIVISIONS, ACTIVE_STATUSES, distanceKm } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, KINDS, DIVISIONS, ACTIVE_STATUSES, distanceKm } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 import PostCard from '@/components/PostCard';
 
@@ -71,7 +71,7 @@ export default function HomePage() {
         .sort((a, b) => a.km - b.km)
         .slice(0, NEARBY_COUNT)
     : [];
-  const labels = { give_away: t('give_away'), adopt_request: t('adopt_request'), rescue_alert: t('rescue_alert'), cat: t('cat'), dog: t('dog') };
+  const labels = { ...Object.fromEntries(KINDS.map((k) => [k, t(k)])), cat: t('cat'), dog: t('dog') };
 
   return (
     <div className="page">
@@ -79,9 +79,9 @@ export default function HomePage() {
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="">{t('all')}</option>
-          <option value="rescue_alert">{t('rescue_alert')}</option>
-          <option value="give_away">{t('give_away')}</option>
-          <option value="adopt_request">{t('adopt_request')}</option>
+          {KINDS.map((k) => (
+            <option key={k} value={k}>{t(k)}</option>
+          ))}
         </select>
         <select value={species} onChange={(e) => setSpecies(e.target.value)}>
           <option value="">{t('cat')} / {t('dog')}</option>
@@ -99,7 +99,7 @@ export default function HomePage() {
         </button>
       </div>
       <div className="legend">
-        {['rescue_alert', 'give_away', 'adopt_request'].map((k) => (
+        {KINDS.map((k) => (
           <span key={k}>
             <i style={{ background: KIND_COLOR[k] }} />
             {t(k)}

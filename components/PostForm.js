@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { DIVISIONS, MAX_PHOTOS, postPhotos } from '@/lib/data';
+import { DIVISIONS, MAX_PHOTOS, KINDS, NEEDS_LOCATION, postPhotos } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
@@ -63,7 +63,7 @@ export default function PostForm({ user, post }) {
   async function submit(e) {
     e.preventDefault();
     setError('');
-    if (kind === 'rescue_alert' && !pos) return setError(t('rescueNeedsLocation'));
+    if (NEEDS_LOCATION.includes(kind) && !pos) return setError(t('rescueNeedsLocation'));
     setBusy(true);
     try {
       const urls = [...kept, ...(await Promise.all(files.map(uploadPhoto)))];
@@ -97,9 +97,9 @@ export default function PostForm({ user, post }) {
     <form onSubmit={submit}>
       <label>{t('kind')}</label>
       <select value={kind} onChange={(e) => setKind(e.target.value)}>
-        <option value="give_away">{t('give_away')}</option>
-        <option value="adopt_request">{t('adopt_request')}</option>
-        <option value="rescue_alert">{t('rescue_alert')}</option>
+        {KINDS.map((k) => (
+          <option key={k} value={k}>{t(k)}</option>
+        ))}
       </select>
 
       <label>{t('species')}</label>
@@ -155,7 +155,7 @@ export default function PostForm({ user, post }) {
 
       <label>
         {t('pickLocation')}
-        {kind === 'rescue_alert' ? ' *' : ''}
+        {NEEDS_LOCATION.includes(kind) ? ' *' : ''}
       </label>
       <button type="button" className="btn secondary" onClick={useMyLocation}>📍 {t('useMyLocation')}</button>
       <div className="mapbox">

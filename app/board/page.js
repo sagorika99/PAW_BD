@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, DIVISIONS, ACTIVE_STATUSES } from '@/lib/data';
+import { PUBLIC_COLS, DIVISIONS, ACTIVE_STATUSES, KINDS } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 import PostCard from '@/components/PostCard';
 
@@ -42,7 +42,7 @@ export default function BoardPage() {
   return (
     <div className="page">
       <div className="tabs">
-        {['give_away', 'adopt_request', 'rescue_alert'].map((k) => (
+        {KINDS.map((k) => (
           <button key={k} className={`tab ${kind === k ? 'active' : ''}`} onClick={() => setKind(k)}>
             {t(k)}
           </button>

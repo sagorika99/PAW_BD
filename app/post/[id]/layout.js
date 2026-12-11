@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 
-const KIND_LABEL = { give_away: 'For adoption', adopt_request: 'Wants to adopt', rescue_alert: 'Needs rescue' };
+const KIND_LABEL = { give_away: 'For adoption', adopt_request: 'Wants to adopt', rescue_alert: 'Needs rescue', lost: 'Lost pet', found: 'Found pet' };
 
 // Link previews (Open Graph) for WhatsApp / Facebook shares of a post.
 export async function generateMetadata({ params }) {

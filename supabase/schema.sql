@@ -27,7 +27,7 @@ create trigger on_auth_user_created
 -- 2. Posts: give-away, adoption request, rescue alert
 create table if not exists public.posts (
   id uuid primary key default gen_random_uuid(),
-  kind text not null check (kind in ('give_away', 'adopt_request', 'rescue_alert')),
+  kind text not null check (kind in ('give_away', 'adopt_request', 'rescue_alert', 'lost', 'found')),
   species text not null check (species in ('cat', 'dog')),
   title text not null check (char_length(title) between 3 and 120),
   description text check (char_length(description) <= 2000),
