@@ -41,7 +41,11 @@ create table if not exists public.posts (
   status text not null default 'open' check (status in ('open', 'someone_helping', 'closed', 'found_home')),
   created_by uuid not null references auth.users(id) on delete cascade default auth.uid(),
   created_at timestamptz not null default now(),
-  expires_at timestamptz
+  expires_at timestamptz,
+  gender text check (gender in ('male', 'female')),
+  size text check (size in ('small', 'medium', 'large')),
+  vaccinated boolean,
+  neutered boolean
 );
 
 create index if not exists posts_kind_status_idx on public.posts (kind, status, created_at desc);
@@ -115,7 +119,8 @@ create policy "reports_insert" on public.post_reports
 -- table grant and re-grant every column except `contact`.)
 revoke select on public.posts from anon;
 grant select (id, kind, species, title, description, age_text, photo_url, latitude,
-              longitude, division, district, status, created_by, created_at, expires_at)
+              longitude, division, district, status, created_by, created_at, expires_at,
+              gender, size, vaccinated, neutered)
   on public.posts to anon;
 
 -- 6. Storage bucket for photos

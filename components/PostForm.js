@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { DIVISIONS, MAX_PHOTOS, KINDS, NEEDS_LOCATION, postPhotos } from '@/lib/data';
+import { DIVISIONS, MAX_PHOTOS, KINDS, NEEDS_LOCATION, GENDERS, SIZES, postPhotos, toYesNo, fromYesNo } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
@@ -20,6 +20,10 @@ export default function PostForm({ user, post }) {
   const [title, setTitle] = useState(post?.title || '');
   const [description, setDescription] = useState(post?.description || '');
   const [age, setAge] = useState(post?.age_text || '');
+  const [gender, setGender] = useState(post?.gender || '');
+  const [size, setSize] = useState(post?.size || '');
+  const [vaccinated, setVaccinated] = useState(toYesNo(post?.vaccinated));
+  const [neutered, setNeutered] = useState(toYesNo(post?.neutered));
   const [division, setDivision] = useState(post?.division || '');
   const [district, setDistrict] = useState(post?.district || '');
   const [contact, setContact] = useState(post?.contact || '');
@@ -73,6 +77,10 @@ export default function PostForm({ user, post }) {
         title,
         description: description || null,
         age_text: age || null,
+        gender: gender || null,
+        size: size || null,
+        vaccinated: fromYesNo(vaccinated),
+        neutered: fromYesNo(neutered),
         division: division || null,
         district: district || null,
         contact: contact || null,
@@ -116,6 +124,39 @@ export default function PostForm({ user, post }) {
 
       <label>{t('age')}</label>
       <input value={age} onChange={(e) => setAge(e.target.value)} />
+
+      <div className="form-grid">
+        <div>
+          <label htmlFor="gender">{t('gender')}</label>
+          <select id="gender" value={gender} onChange={(e) => setGender(e.target.value)}>
+            <option value="">{t('notSure')}</option>
+            {GENDERS.map((g) => <option key={g} value={g}>{t(g)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="size">{t('size')}</label>
+          <select id="size" value={size} onChange={(e) => setSize(e.target.value)}>
+            <option value="">{t('notSure')}</option>
+            {SIZES.map((s) => <option key={s} value={s}>{t(s)}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="vaccinated">{t('vaccinatedQ')}</label>
+          <select id="vaccinated" value={vaccinated} onChange={(e) => setVaccinated(e.target.value)}>
+            <option value="">{t('notSure')}</option>
+            <option value="yes">{t('yes')}</option>
+            <option value="no">{t('no')}</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="neutered">{t('neuteredQ')}</label>
+          <select id="neutered" value={neutered} onChange={(e) => setNeutered(e.target.value)}>
+            <option value="">{t('notSure')}</option>
+            <option value="yes">{t('yes')}</option>
+            <option value="no">{t('no')}</option>
+          </select>
+        </div>
+      </div>
 
       <label>{t('division')}</label>
       <select value={division} onChange={(e) => setDivision(e.target.value)}>

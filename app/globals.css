@@ -179,3 +179,6 @@ form img { display: block; margin-bottom: 6px; }
 .chat-form textarea { min-height: 48px; flex: 1; }
 .chat:has(> li:only-child) { display: none; } /* new chat: only the scroll anchor, no messages */
 .happy { margin-top: 28px; } .happy h2 { font-size: 1.4rem; margin: 0 0 2px; } .happy .grid { margin-top: 12px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: .95rem; white-space: nowrap; cursor: pointer; }
+.check input { width: auto; margin: 0; }
