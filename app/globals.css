@@ -157,3 +157,23 @@ form img { display: block; margin-bottom: 6px; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Messages */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.inbox { list-style: none; margin: 12px 0 0; padding: 0; }
+.inbox a { display: flex; align-items: center; gap: 12px; padding: 10px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.inbox a:hover { background: var(--brand-soft); }
+.inbox img, .inbox .noimg { flex: none; width: 52px; height: 52px; border-radius: 8px; object-fit: cover; font-size: 1.5rem; background: #f1ece4; }
+.inbox a > span:not(.noimg) { display: flex; flex-direction: column; min-width: 0; }
+.inbox strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.inbox .unread strong { font-weight: 700; }
+.dot, .nav-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--brand); margin-left: auto; }
+.nav-dot { display: inline-block; width: 8px; height: 8px; margin: 0 0 0 4px; vertical-align: 2px; }
+.chat { list-style: none; margin: 14px 0 0; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.chat li { max-width: 80%; align-self: flex-start; background: #f1ece4; padding: 8px 12px; border-radius: 14px 14px 14px 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat li.mine { align-self: flex-end; background: var(--brand-soft); border-radius: 14px 14px 4px 14px; }
+.chat time { display: block; color: var(--muted); margin-top: 2px; }
+.chat .chat-end { padding: 0; background: none; }
+.chat-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
+.chat-form textarea { min-height: 48px; flex: 1; }
+.chat:has(> li:only-child) { display: none; } /* new chat: only the scroll anchor, no messages */

@@ -63,6 +63,12 @@ export default function PostPage() {
     else router.push('/board');
   }
 
+  async function message() {
+    const { data, error } = await supabase.rpc('start_conversation', { p_post: post.id });
+    if (error) setError(error.message);
+    else router.push(`/messages/${data}`);
+  }
+
   async function report() {
     const reason = prompt('Why are you reporting this post?');
     if (!reason) return;
@@ -107,6 +113,9 @@ export default function PostPage() {
       <div className="row">
         {user && post.kind === 'rescue_alert' && post.status === 'open' && (
           <button className="btn" onClick={imHelping}>🙋 {t('imHelping')}</button>
+        )}
+        {user && !isOwner && post.status !== 'closed' && !expired && (
+          <button className="btn" onClick={message}>💬 {t('messageOwner')}</button>
         )}
         {!isOwner && <SaveButton postId={post.id} user={user} />}
         {isOwner && <Link className="btn secondary" href={`/post/${post.id}/edit`}>✎ {t('edit')}</Link>}
