@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, DIVISIONS } from '@/lib/data';
+import { PUBLIC_COLS, DIVISIONS, ACTIVE_STATUSES } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
 import PostCard from '@/components/PostCard';
 
@@ -21,7 +21,7 @@ export default function BoardPage() {
       .from('posts')
       .select(PUBLIC_COLS)
       .eq('kind', kind)
-      .neq('status', 'closed')
+      .in('status', ACTIVE_STATUSES)
       .order('created_at', { ascending: false })
       .limit(100);
     if (species) q = q.eq('species', species);

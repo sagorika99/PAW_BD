@@ -4,7 +4,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS, postPhotos } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, RESCUE_DAYS, postPhotos, isActive } from '@/lib/data';
 import PostMeta from '@/components/PostMeta';
 import PhotoGallery from '@/components/PhotoGallery';
 import SaveButton from '@/components/SaveButton';
@@ -52,6 +52,8 @@ export default function PostPage() {
   }
 
   const markClosed = () => setFields({ status: 'closed' });
+  // No expiry, so a rescue alert's happy ending stays on the home page.
+  const markFoundHome = () => setFields({ status: 'found_home', expires_at: null });
   const reopen = () => setFields({ status: 'open' });
   const renew = () =>
     setFields({ status: 'open', expires_at: new Date(Date.now() + RESCUE_DAYS * 86400000).toISOString() });
@@ -114,7 +116,7 @@ export default function PostPage() {
         {user && post.kind === 'rescue_alert' && post.status === 'open' && (
           <button className="btn" onClick={imHelping}>🙋 {t('imHelping')}</button>
         )}
-        {user && !isOwner && post.status !== 'closed' && !expired && (
+        {user && !isOwner && isActive(post) && !expired && (
           <button className="btn" onClick={message}>💬 {t('messageOwner')}</button>
         )}
         {!isOwner && <SaveButton postId={post.id} user={user} />}
@@ -122,10 +124,13 @@ export default function PostPage() {
         {isOwner && post.kind === 'rescue_alert' && (
           <button className="btn secondary" onClick={renew}>↻ {t('renew')}</button>
         )}
-        {isOwner && post.status !== 'closed' && (
+        {isOwner && isActive(post) && (
+          <button className="btn" onClick={markFoundHome}>🏡 {t('markFoundHome')}</button>
+        )}
+        {isOwner && isActive(post) && (
           <button className="btn secondary" onClick={markClosed}>✔ {t('markClosed')}</button>
         )}
-        {isOwner && post.status === 'closed' && (
+        {isOwner && !isActive(post) && (
           <button className="btn secondary" onClick={reopen}>↺ {t('reopen')}</button>
         )}
         {isOwner && <button className="btn danger" onClick={remove}>{t('delete')}</button>}

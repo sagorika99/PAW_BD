@@ -38,7 +38,7 @@ create table if not exists public.posts (
   division text,
   district text,
   contact text,
-  status text not null default 'open' check (status in ('open', 'someone_helping', 'closed')),
+  status text not null default 'open' check (status in ('open', 'someone_helping', 'closed', 'found_home')),
   created_by uuid not null references auth.users(id) on delete cascade default auth.uid(),
   created_at timestamptz not null default now(),
   expires_at timestamptz
@@ -236,7 +236,7 @@ declare
 begin
   if auth.uid() is null then raise exception 'Not signed in'; end if;
   select created_by into v_owner from posts
-  where id = p_post and status <> 'closed' and (expires_at is null or expires_at > now());
+  where id = p_post and status in ('open', 'someone_helping') and (expires_at is null or expires_at > now());
   if v_owner is null then raise exception 'This post is closed or no longer available'; end if;
   if v_owner = auth.uid() then raise exception 'You cannot message your own post'; end if;
 

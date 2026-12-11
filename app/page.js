@@ -3,17 +3,20 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { supabase } from '@/lib/supabase';
-import { PUBLIC_COLS, KIND_COLOR, DIVISIONS, distanceKm } from '@/lib/data';
+import { PUBLIC_COLS, KIND_COLOR, DIVISIONS, ACTIVE_STATUSES, distanceKm } from '@/lib/data';
 import { useLang } from '@/components/LangProvider';
+import PostCard from '@/components/PostCard';
 
 const MapView = dynamic(() => import('@/components/MapView'), { ssr: false });
 
 const NEARBY_COUNT = 5;
 const NEAR_ZOOM = 12;
+const HAPPY_COUNT = 8;
 
 export default function HomePage() {
   const { t } = useLang();
   const [posts, setPosts] = useState([]);
+  const [happy, setHappy] = useState([]);
   const [species, setSpecies] = useState('');
   const [kind, setKind] = useState('');
   const [division, setDivision] = useState('');
@@ -26,13 +29,20 @@ export default function HomePage() {
       .from('posts')
       .select(PUBLIC_COLS)
       .not('latitude', 'is', null)
-      .neq('status', 'closed')
+      .in('status', ACTIVE_STATUSES)
       .order('created_at', { ascending: false })
       .limit(500)
       .then(({ data, error }) => {
         if (error) setError(error.message);
         else setPosts(data || []);
       });
+    supabase
+      .from('posts')
+      .select(PUBLIC_COLS)
+      .eq('status', 'found_home')
+      .order('created_at', { ascending: false })
+      .limit(HAPPY_COUNT)
+      .then(({ data }) => setHappy(data || [])); // failure just hides the section
   }, []);
 
   function nearMe() {
@@ -115,6 +125,17 @@ export default function HomePage() {
       <div className="mapwrap">
         <MapView posts={shown} labels={labels} center={me || undefined} zoom={me ? NEAR_ZOOM : undefined} picked={me} />
       </div>
+      {happy.length > 0 && (
+        <section className="happy">
+          <h2>🏡 {t('happyEndings')}</h2>
+          <p className="muted">{t('happyEndingsLede')}</p>
+          <div className="grid">
+            {happy.map((p) => (
+              <PostCard key={p.id} post={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

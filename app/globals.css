@@ -104,6 +104,7 @@ form img { display: block; margin-bottom: 6px; }
 .meta-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px !important; font-size: .85rem; }
 .chip { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; }
 .chip-someone_helping { background: #fef3c7; color: #92400e; }
+.chip-found_home { background: #dcfce7; color: #166534; }
 .chip-closed { background: #ece7df; color: var(--muted); }
 .chip-expired { background: #fee2e2; color: #991b1b; }
 
@@ -177,3 +178,4 @@ form img { display: block; margin-bottom: 6px; }
 .chat-form { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
 .chat-form textarea { min-height: 48px; flex: 1; }
 .chat:has(> li:only-child) { display: none; } /* new chat: only the scroll anchor, no messages */
+.happy { margin-top: 28px; } .happy h2 { font-size: 1.4rem; margin: 0 0 2px; } .happy .grid { margin-top: 12px; }
